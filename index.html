@@ -159,6 +159,49 @@
   .delarm{background:var(--red); color:#fff; border-radius:9px; padding:5px 12px; font-size:12px; font-weight:700;}
   .trashbtn{width:36px; height:36px; margin:-6px; display:flex; align-items:center; justify-content:center; color:var(--faint);}
 
+  /* ---- extra expenses section ---- */
+  .xp-sec{margin-top:26px;}
+  .xp-head{display:flex; align-items:flex-end; justify-content:space-between; margin:0 4px 12px;}
+  .xp-head h2{margin:0; font-family:var(--disp); font-size:16px; font-weight:700; color:var(--ink);}
+  .xp-tot{font-family:var(--disp); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--extD);}
+  .xp-add{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:12px; margin-bottom:10px;}
+  .xp-fields{display:flex; gap:8px;}
+  .xp-fields input{width:100%; min-width:0; border-radius:12px; padding:11px 12px; font-size:16px;
+    border:1px solid var(--fieldBd); background:var(--field); color:var(--ink); outline:none; -webkit-appearance:none;}
+  .xp-fields input:first-child{flex:0 0 108px;}
+  .xp-fields input:last-child{flex:1 1 auto;}
+  .xp-btn{width:100%; margin-top:8px; border-radius:12px; padding:11px 0; font-family:var(--disp);
+    font-weight:600; font-size:14px; background:var(--extBg); color:var(--extD); border:1px solid var(--extBd);
+    display:flex; align-items:center; justify-content:center; gap:7px;}
+  .xp-hint{font-size:11.5px; color:var(--muted); line-height:1.5; margin:0 4px 10px;}
+  .xp-empty{background:var(--card); border:1px dashed var(--border); border-radius:16px;
+    padding:18px 16px; text-align:center; font-size:13px; color:var(--muted); line-height:1.5;}
+
+  .xrow{display:flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:9px 10px; margin-bottom:7px;}
+  .xrow .edesc{flex:1; min-width:0; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .xrow .eamt{font-family:var(--disp); font-weight:600; font-size:14px; font-variant-numeric:tabular-nums;
+    color:var(--extD); flex-shrink:0;}
+  .xrow .edate{font-size:11px; color:var(--faint); flex-shrink:0;}
+  .xbody{flex:1; min-width:0; display:flex; align-items:center; gap:8px; cursor:pointer;}
+
+  .grip{width:34px; height:38px; margin:-6px 0 -6px -4px; flex-shrink:0; display:flex;
+    align-items:center; justify-content:center; color:var(--faint); touch-action:none; cursor:grab;}
+  .grip:active{cursor:grabbing;}
+
+  .dragging{opacity:.35;}
+  .ghost{position:fixed; z-index:90; pointer-events:none; border-radius:14px; padding:9px 12px;
+    background:var(--card); border:1px solid var(--acc); color:var(--ink); font-size:14px; font-weight:600;
+    box-shadow:0 14px 34px rgba(8,16,30,.35); display:flex; align-items:center; gap:10px;
+    transform:rotate(-1.5deg); max-width:76vw;}
+  .ghost .eamt{font-family:var(--disp); font-variant-numeric:tabular-nums; color:var(--extD);}
+  .dropping{outline:2.5px solid var(--acc); outline-offset:2px; border-radius:16px;}
+  .xp-sec.dropping{outline-offset:6px;}
+  body.is-drag{user-select:none; -webkit-user-select:none;}
+  body.is-drag .fab-bar{opacity:0; pointer-events:none;}
+  .fab-bar{transition:opacity .15s ease;}
+  body.is-drag .row{cursor:default;}
+
   .empty{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:26px 16px; text-align:center;}
   .empty p{margin:0; font-size:14px; font-weight:500; color:var(--ink2);}
   .empty span{display:block; margin-top:4px; font-size:12px; color:var(--muted);}
@@ -283,6 +326,25 @@
     <h2>Budget items</h2><span id="list-hint">tap a row for details</span>
   </div>
   <div id="list"></div>
+
+  <div class="xp-sec" id="xp-sec">
+    <div class="xp-head">
+      <h2>Extra expenses</h2>
+      <span class="xp-tot" id="xp-tot"></span>
+    </div>
+    <div class="xp-add" id="xp-add">
+      <div class="xp-fields">
+        <input id="xp-amt" type="text" inputmode="numeric" placeholder="Amount" autocomplete="off">
+        <input id="xp-desc" type="text" placeholder="What was it for?" autocomplete="off">
+      </div>
+      <button class="xp-btn" onclick="A.quickAdd()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add expense
+      </button>
+    </div>
+    <p class="xp-hint" id="xp-hint">Drag an expense by its handle onto any budget item to file it there — or tap it to pick one.</p>
+    <div id="xp-list"></div>
+  </div>
 </div>
 
 <div class="fab-bar" id="fabbar">
@@ -291,7 +353,7 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Add item
     </button>
-    <button class="btn-ghost" onclick="A.openExpense()">
+    <button class="btn-ghost" onclick="A.jumpToExtras()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2.5-1.5L9 22l2.5-1.5L14 22l2.5-1.5L19 22V2l-2.5 1.5L14 2l-2.5 1.5L9 2 6.5 3.5 4 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
       Add expense
     </button>
@@ -337,18 +399,28 @@
   <button class="btn-submit" onclick="A.submitSub()">Add subtask</button>
 </div>
 
-<!-- add expense -->
-<div class="sheet" id="sheet-expense">
+<!-- move expense to another section -->
+<div class="sheet" id="sheet-movexp">
   <div class="handle"></div>
   <div class="sheet-head">
-    <h3>Add extra expense</h3>
+    <h3>File this expense under…</h3>
     <button class="icobtn" onclick="A.closeSheets()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
-  <label class="field"><span>Category</span>
-    <select id="e-cat"></select>
-  </label>
+  <p class="hint" id="mv-what"></p>
+  <div class="hist-wrap" id="mv-list"></div>
+</div>
+
+<!-- add expense -->
+<div class="sheet" id="sheet-expense">
+  <div class="handle"></div>
+  <div class="sheet-head">
+    <h3 id="e-title">Add extra expense</h3>
+    <button class="icobtn" onclick="A.closeSheets()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
   <label class="field"><span>What was it for?</span>
     <input id="e-desc" type="text" placeholder="e.g. Extra groceries, gift, repair" autocomplete="off">
   </label>
@@ -523,6 +595,7 @@ var IC = {
   receipt: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2.5-1.5L9 22l2.5-1.5L14 22l2.5-1.5L19 22V2l-2.5 1.5L14 2l-2.5 1.5L9 2 6.5 3.5 4 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   listplus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="13" y2="6"/><line x1="3" y1="12" x2="13" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/><line x1="18" y1="9" x2="18" y2="15"/><line x1="15" y1="12" x2="21" y2="12"/></svg>',
   save: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+  grip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
   cash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
   chart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg>',
   pencil: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>',
@@ -543,6 +616,7 @@ function S(name, amount) { return { id: uid(), name: name, amount: amount, done:
 function seedMonth() {
   return {
     month: 'July 2026',
+    extras: [],
     tasks: [
       T('Home & Living', 100000, true, 'Utilities · Groceries · Pocket Money · Cleaner'),
       T('Pocket Money', 27000, true),
@@ -590,6 +664,7 @@ function migrateUnit(o) {
 }
 function migrateMonth(m) {
   if (!m || !Array.isArray(m.tasks)) return;
+  if (!Array.isArray(m.extras)) m.extras = [];
   m.tasks.forEach(function (t) {
     migrateUnit(t);
     (t.subtasks || []).forEach(migrateUnit);
@@ -606,6 +681,7 @@ var saveMsg = '';
 var sheetTid = null;
 var editCtx = null;
 var payCtx = null;
+var moveCtx = null;
 var pendingImport = null;
 var viewing = null; /* null = current month, otherwise archive entry id */
 
@@ -664,8 +740,13 @@ function tSaved(t) { return t.subtasks.length ? sumSubs(t, unitSaved) : unitSave
 function tExtra(t) {
   var s = 0; (t.expenses || []).forEach(function (e) { s += e.amount || 0; }); return s;
 }
+function mExtras(m) { return (m && Array.isArray(m.extras)) ? m.extras : []; }
+function unfiledTotal(m) {
+  var s = 0; mExtras(m).forEach(function (e) { s += e.amount || 0; }); return s;
+}
 function monthTotals(m) {
-  var total = 0, paid = 0, remaining = 0, saved = 0, extra = 0, doneCount = 0;
+  var total = 0, paid = 0, remaining = 0, saved = 0, doneCount = 0;
+  var extra = unfiledTotal(m);
   m.tasks.forEach(function (t) {
     total += tAmt(t); paid += tPaid(t); remaining += tLeft(t);
     saved += tSaved(t); extra += tExtra(t);
@@ -764,7 +845,8 @@ function cardHtml(t, ro, idx, count) {
     : '<button class="cbwrap" onclick="event.stopPropagation();A.tog(\'' + t.id + '\')" aria-label="Mark paid">' + cbInner + '</button>';
 
   var h =
-    '<div class="card' + (done ? ' done' : '') + '">' +
+    '<div class="card' + (done ? ' done' : '') + '"' +
+      (ro ? '' : ' data-drop="' + t.id + '" data-dropname="' + esc(t.name) + '"') + '>' +
       '<div class="row" onclick="A.exp(\'' + t.id + '\')">' +
         cbHtml +
         '<div class="grow"><div class="name">' + esc(t.name) + '</div>' + meta + '</div>' +
@@ -816,9 +898,14 @@ function cardHtml(t, ro, idx, count) {
       h += '<div class="expbox"><h4>Extra expenses</h4>';
       t.expenses.forEach(function (e) {
         h +=
-          '<div class="exprow">' +
-            '<span class="ic">' + IC.receipt + '</span>' +
-            '<div class="edesc">' + esc(e.desc) + '</div>' +
+          '<div class="exprow"' + (ro ? '' : ' data-exp="' + e.id + '" data-from="' + t.id + '"') + '>' +
+            (ro
+              ? '<span class="ic">' + IC.receipt + '</span>'
+              : '<span class="grip" data-griphandle="1" aria-label="Drag to move">' + IC.grip + '</span>') +
+            '<div class="' + (ro ? 'edesc' : 'xbody') + '"' +
+              (ro ? '' : ' onclick="A.openMoveExp(\'' + t.id + '\',\'' + e.id + '\')"') + '>' +
+              (ro ? esc(e.desc) : '<span class="edesc">' + esc(e.desc) + '</span>') +
+            '</div>' +
             '<div class="edate">' + dstrShort(e.date) + '</div>' +
             '<div class="eamt">' + fmt(e.amount) + '</div>' +
             (ro ? '' : '<button class="xbtn" onclick="A.delExpense(\'' + t.id + '\',\'' + e.id + '\')" aria-label="Remove expense">' + IC.x + '</button>') +
@@ -861,6 +948,38 @@ function renderList(m, ro) {
   el.innerHTML = m.tasks.map(function (t, i) { return cardHtml(t, ro, i, m.tasks.length); }).join('');
 }
 
+function renderExtras(m, ro) {
+  var list = mExtras(m);
+  var sec = document.getElementById('xp-sec');
+  if (ro) { sec.removeAttribute('data-drop'); sec.removeAttribute('data-dropname'); }
+  else { sec.setAttribute('data-drop', 'unfiled'); sec.setAttribute('data-dropname', 'Extra expenses'); }
+  document.getElementById('xp-tot').textContent = list.length ? fmt(unfiledTotal(m)) : '';
+  document.getElementById('xp-add').hidden = ro;
+  document.getElementById('xp-hint').hidden = ro || !list.length;
+
+  var el = document.getElementById('xp-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="xp-empty">' +
+      (ro ? 'No unfiled extra expenses in this month.'
+          : 'Anything you spend outside the budget goes here. Add it above, then drag it onto a budget item when it belongs to one.') +
+      '</div>';
+    return;
+  }
+  el.innerHTML = '<div>' +
+    list.map(function (e) {
+      return '<div class="xrow"' + (ro ? '' : ' data-exp="' + e.id + '" data-from="unfiled"') + '>' +
+        (ro ? '' : '<span class="grip" data-griphandle="1" aria-label="Drag to move">' + IC.grip + '</span>') +
+        '<div class="' + (ro ? 'edesc' : 'xbody') + '"' +
+          (ro ? '' : ' onclick="A.openMoveExp(\'unfiled\',\'' + e.id + '\')"') + '>' +
+          (ro ? esc(e.desc) : '<span class="edesc">' + esc(e.desc) + '</span>') +
+        '</div>' +
+        '<div class="edate">' + dstrShort(e.date) + '</div>' +
+        '<div class="eamt">' + fmt(e.amount) + '</div>' +
+        (ro ? '' : '<button class="xbtn" onclick="A.delExtra(\'' + e.id + '\')" aria-label="Remove expense">' + IC.x + '</button>') +
+      '</div>';
+    }).join('') + '</div>';
+}
+
 function render() {
   var m = activeMonth();
   var ro = !!viewing;
@@ -872,7 +991,126 @@ function render() {
 
   renderHero(m, ro);
   renderList(m, ro);
+  renderExtras(m, ro);
 }
+
+/* ================= drag & drop: filing an expense ================= */
+var drag = null;
+var dragEndedAt = 0;
+function justDragged() { return Date.now() - dragEndedAt < 350; }
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+function findExpense(from, eid) {
+  if (from === 'unfiled') {
+    var list = mExtras(data.current);
+    for (var i = 0; i < list.length; i++) if (list[i].id === eid) return { list: list, idx: i, e: list[i] };
+    return null;
+  }
+  var t = data.current.tasks.find(function (x) { return x.id === from; });
+  if (!t) return null;
+  for (var j = 0; j < t.expenses.length; j++) {
+    if (t.expenses[j].id === eid) return { list: t.expenses, idx: j, e: t.expenses[j] };
+  }
+  return null;
+}
+
+function moveExpense(from, to, eid) {
+  if (!to || from === to) return false;
+  var found = findExpense(from, eid);
+  if (!found) return false;
+  var dest;
+  if (to === 'unfiled') dest = data.current.extras;
+  else {
+    var t = data.current.tasks.find(function (x) { return x.id === to; });
+    if (!t) return false;
+    dest = t.expenses;
+    expanded[to] = true;          /* open it so the expense is visible where it landed */
+  }
+  found.list.splice(found.idx, 1);
+  dest.push(found.e);
+  save(); render();
+  return true;
+}
+
+function positionGhost() {
+  if (!drag || !drag.ghost) return;
+  var g = drag.ghost;
+  g.style.left = Math.max(6, Math.min(window.innerWidth - g.offsetWidth - 6,
+    Math.round(drag.x - g.offsetWidth / 2))) + 'px';
+  g.style.top = Math.max(6, Math.round(drag.y - g.offsetHeight - 16)) + 'px';
+}
+
+function updateOver() {
+  if (!drag) return;
+  var el = document.elementFromPoint(drag.x, drag.y);
+  var tgt = (el && el.closest) ? el.closest('[data-drop]') : null;
+  if (tgt && tgt.getAttribute('data-drop') === drag.from) tgt = null;   /* already lives there */
+  if (drag.overEl && drag.overEl !== tgt) drag.overEl.classList.remove('dropping');
+  if (tgt) tgt.classList.add('dropping');
+  drag.overEl = tgt;
+  drag.over = tgt ? tgt.getAttribute('data-drop') : null;
+}
+
+function dragLoop() {
+  if (!drag) return;
+  var h = window.innerHeight, pad = 100, step = 0, y = drag.y;
+  if (y < pad) step = -Math.ceil((pad - y) / 5);
+  else if (y > h - pad) step = Math.ceil((y - (h - pad)) / 5);
+  if (step) { window.scrollBy(0, step); updateOver(); }
+  drag.raf = requestAnimationFrame(dragLoop);
+}
+
+function startDrag(ev, row) {
+  var eid = row.getAttribute('data-exp'), from = row.getAttribute('data-from');
+  var found = findExpense(from, eid);
+  if (!found) return;
+  drag = { eid: eid, from: from, row: row, x: ev.clientX, y: ev.clientY, over: null, overEl: null };
+  var g = document.createElement('div');
+  g.className = 'ghost';
+  g.innerHTML = '<span>' + esc(found.e.desc) + '</span><span class="eamt">' + fmt(found.e.amount) + '</span>';
+  document.body.appendChild(g);
+  drag.ghost = g;
+  document.body.classList.add('is-drag');
+  row.classList.add('dragging');
+  positionGhost();
+  updateOver();
+  buzz(12);
+  drag.raf = requestAnimationFrame(dragLoop);
+}
+
+function endDrag(commit) {
+  if (!drag) return;
+  if (drag.raf) cancelAnimationFrame(drag.raf);
+  if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+  if (drag.overEl) drag.overEl.classList.remove('dropping');
+  if (drag.row) drag.row.classList.remove('dragging');
+  document.body.classList.remove('is-drag');
+  var from = drag.from, to = drag.over, eid = drag.eid;
+  drag = null;
+  dragEndedAt = Date.now();
+  if (commit && to) { if (moveExpense(from, to, eid)) buzz(18); else render(); }
+  else render();
+}
+
+document.addEventListener('pointerdown', function (ev) {
+  if (viewing || drag) return;
+  var g = (ev.target && ev.target.closest) ? ev.target.closest('[data-griphandle]') : null;
+  if (!g) return;
+  var row = g.closest('[data-exp]');
+  if (!row) return;
+  ev.preventDefault();
+  startDrag(ev, row);
+}, { passive: false });
+
+document.addEventListener('pointermove', function (ev) {
+  if (!drag) return;
+  ev.preventDefault();
+  drag.x = ev.clientX; drag.y = ev.clientY;
+  positionGhost(); updateOver();
+}, { passive: false });
+
+document.addEventListener('pointerup', function () { endDrag(true); });
+document.addEventListener('pointercancel', function () { endDrag(false); });
 
 /* ================= payments sheet ================= */
 function payTarget() {
@@ -982,6 +1220,7 @@ function renderReport() {
   }
 
   var exp = [];
+  mExtras(m).forEach(function (e) { exp.push({ cat: 'Not filed', e: e }); });
   m.tasks.forEach(function (t) {
     (t.expenses || []).forEach(function (e) { exp.push({ cat: t.name, e: e }); });
   });
@@ -1042,6 +1281,7 @@ function focusLater(id) {
 /* ================= actions ================= */
 var A = {
   exp: function (id) {
+    if (justDragged()) return;
     expanded[id] = !expanded[id];
     armed = null;
     render();
@@ -1127,31 +1367,79 @@ var A = {
   },
 
   openExpense: function (tid) {
-    if (!data.current.tasks.length) { A.openTask(); return; }
-    sheetTid = tid || null;
-    var sel = document.getElementById('e-cat');
-    sel.innerHTML = '';
-    data.current.tasks.forEach(function (t) {
-      var o = document.createElement('option');
-      o.value = t.id;
-      o.textContent = t.name;
-      sel.appendChild(o);
-    });
-    if (tid) sel.value = tid;
+    var t = data.current.tasks.find(function (x) { return x.id === tid; });
+    if (!t) return;
+    sheetTid = tid;
+    document.getElementById('e-title').textContent = 'Add expense to "' + t.name + '"';
     document.getElementById('e-desc').value = '';
     document.getElementById('e-amt').value = '';
     openSheet('sheet-expense'); focusLater('e-desc');
   },
   submitExpense: function () {
-    var tid = document.getElementById('e-cat').value;
+    var t = data.current.tasks.find(function (x) { return x.id === sheetTid; });
     var desc = document.getElementById('e-desc').value.trim();
     var amt = parseAmt(document.getElementById('e-amt').value);
-    var t = data.current.tasks.find(function (x) { return x.id === tid; });
     if (!t || !desc) { focusLater('e-desc'); return; }
     if (amt <= 0) { focusLater('e-amt'); return; }
     t.expenses.push({ id: uid(), desc: desc, amount: amt, date: new Date().toISOString() });
-    expanded[tid] = true;
+    expanded[t.id] = true;
     save(); render(); A.closeSheets();
+  },
+
+  /* --- quick entry straight into Extra expenses --- */
+  quickAdd: function () {
+    var amtEl = document.getElementById('xp-amt'), descEl = document.getElementById('xp-desc');
+    var amt = parseAmt(amtEl.value), desc = descEl.value.trim();
+    if (amt <= 0) { amtEl.focus(); return; }
+    if (!desc) { descEl.focus(); return; }
+    data.current.extras.unshift({ id: uid(), desc: desc, amount: amt, date: new Date().toISOString() });
+    amtEl.value = ''; descEl.value = '';
+    save(); render();
+    amtEl.focus();
+  },
+  delExtra: function (eid) {
+    data.current.extras = mExtras(data.current).filter(function (e) { return e.id !== eid; });
+    save(); render();
+  },
+  jumpToExtras: function () {
+    var el = document.getElementById('xp-add');
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    setTimeout(function () {
+      var i = document.getElementById('xp-amt'); if (i) i.focus();
+    }, 320);
+  },
+
+  /* --- tap-to-file, the no-drag route --- */
+  openMoveExp: function (from, eid) {
+    if (justDragged()) return;
+    var found = findExpense(from, eid);
+    if (!found) return;
+    moveCtx = { from: from, eid: eid };
+    document.getElementById('mv-what').textContent = found.e.desc + ' · ' + fmt(found.e.amount);
+    var h = '';
+    if (from !== 'unfiled') {
+      h += '<div class="hrow" onclick="A.doMoveExp(\'unfiled\')">' +
+        '<div class="hgrow"><div class="hname">Extra expenses</div>' +
+        '<div class="hmeta">Keep it unfiled for now</div></div>' + IC.chevR + '</div>';
+    }
+    data.current.tasks.forEach(function (t) {
+      if (t.id === from) return;
+      h += '<div class="hrow" onclick="A.doMoveExp(\'' + t.id + '\')">' +
+        '<div class="hgrow"><div class="hname">' + esc(t.name) + '</div>' +
+        '<div class="hmeta">' + fmt(tAmt(t)) + ' budget' +
+          (tExtra(t) ? ' · ' + fmtS(tExtra(t)) + ' extra already' : '') + '</div></div>' +
+        IC.chevR + '</div>';
+    });
+    document.getElementById('mv-list').innerHTML = h ||
+      '<p class="hist-empty">No other section to file it under yet — add a budget item first.</p>';
+    openSheet('sheet-movexp');
+  },
+  doMoveExp: function (to) {
+    if (!moveCtx) return;
+    moveExpense(moveCtx.from, to, moveCtx.eid);
+    moveCtx = null;
+    A.closeSheets();
   },
 
   openEdit: function (tid) {
@@ -1221,10 +1509,12 @@ var A = {
       id: uid(),
       month: data.current.month,
       savedAt: new Date().toISOString(),
-      tasks: JSON.parse(JSON.stringify(data.current.tasks))
+      tasks: JSON.parse(JSON.stringify(data.current.tasks)),
+      extras: JSON.parse(JSON.stringify(mExtras(data.current)))
     });
     /* reset for the new month */
     data.current.month = name;
+    data.current.extras = [];
     data.current.tasks.forEach(function (t) {
       t.done = false;
       t.payments = [];
@@ -1287,6 +1577,9 @@ var A = {
   importConfirm: function () {
     if (!pendingImport) return;
     data = pendingImport;
+    /* a backup from an older version is brought up to date before it is used */
+    migrateMonth(data.current);
+    (data.archive || []).forEach(migrateMonth);
     pendingImport = null;
     viewing = null; expanded = {}; armed = null;
     save(); applyTheme(); render();
@@ -1362,6 +1655,13 @@ var A = {
 
 /* ================= boot ================= */
 if (!store.ok) document.getElementById('warn').hidden = false;
+['xp-amt', 'xp-desc'].forEach(function (id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); A.quickAdd(); }
+  });
+});
 applyTheme();
 save();
 render();
